@@ -1,7 +1,13 @@
 * RQ1: Trade openness and FDI, 2005-2024
-capture mkdir "RQ1_results"
+clear all
+set more off
 
-* 1. 筛选低收入和下中等收入经济体，构建平衡面板
+use "data/processed/11.30_balanced_panel_2005_2024.dta", clear
+
+capture mkdir "results"
+capture mkdir "results/RQ1_results"
+
+* 1. Select low- and middle-income economies and construct a balanced panel
 local start 2005
 local end   2024
 
@@ -15,6 +21,7 @@ bysort code (year): keep if _N == (`end' - `start' + 1)
 
 xtset country_id year
 xtdescribe
+save "data/processed/12.2_balanced_panel_2005_2024.dta", replace
 
 * 2. 生成变量
 generate double ln_gdppc = ln(gdp_pc)
@@ -42,7 +49,7 @@ twoway ///
     legend(order(1 "Country-year" 2 "Linear fit")) ///
     graphregion(color(white))
 
-graph export "RQ1_results/RQ1_scatter.png", replace width(2400)
+graph export "results/RQ1_results/RQ1_scatter.png", replace width(2400)
 
 * 5. 年度趋势图，各经济体等权
 preserve
@@ -59,7 +66,7 @@ twoway line fdi year, lcolor(maroon) ///
     graphregion(color(white)) name(fdi_trend, replace)
 
 graph combine trade_trend fdi_trend, cols(1) graphregion(color(white))
-graph export "RQ1_results/RQ1_trends.png", replace width(2400)
+graph export "results/RQ1_results/RQ1_trends.png", replace width(2400)
 restore
 
 
@@ -79,7 +86,8 @@ reghdfe fdi trade ln_gdppc ln_population inflation, ///
     absorb(country_id year) vce(cluster country_id)
 estimates store m4
 
-esttab m1 m2 m3 m4, b(4) se(4) ///
+esttab m1 m2 m3 m4 using "results/RQ1_results/RQ1_baseline.rtf", ///
+    replace b(4) se(4) ///
     star(* 0.10 ** 0.05 *** 0.01) stats(N r2 r2_within)
 	
 *==================================================
@@ -103,8 +111,8 @@ reghdfe fdi L2.trade ln_gdppc ln_population inflation, ///
 estimates store lag2
 
 * Regression table
-esttab baseline lag1 lag2, ///
-    b(4) se(4) ///
+esttab baseline lag1 lag2 using "results/RQ1_results/RQ1_robustness.rtf", ///
+    replace b(4) se(4) ///
     star(* 0.10 ** 0.05 *** 0.01) ///
     stats(N r2 r2_a, fmt(0 4 4)) ///
     mtitles("Baseline" "Lag 1" "Lag 2") ///
