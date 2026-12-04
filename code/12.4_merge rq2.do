@@ -1,19 +1,18 @@
 clear all
 set more off
 
-* 设置文件路径
-cd "~/Desktop/data1"
-local main_file "12.2_balanced_panel_2005_2024.dta"
-local excel_file "WDIdata.xlsx"
+* Define file paths
+local main_file "data/processed/12.2_balanced_panel_2005_2024.dta"
+local excel_file "data/raw/WDIdata.xlsx"
 local sheets "va pv ge rq rl cc"
 
 * ==========================================
-* 1. 循环处理 Excel 的 6 个工作表，提取数据
+* 1. Extract Governance Indicators from Six Excel Worksheets
 * ==========================================
 foreach s of local sheets {
     import excel using "`excel_file'", sheet("`s'") firstrow clear
     
-    * 智能匹配变量名 (Code, Year, Governance estimate)
+    * Identify variable names (Code, Year, Governance Estimate)
     unab allvars : _all
     local code_var ""
     local year_var ""
@@ -25,12 +24,12 @@ foreach s of local sheets {
         if strpos(lower("`v'"), "governance") > 0 & strpos(lower("`v'"), "estimate") > 0 local gov_var "`v'"
     }
     
-    * 如果未识别出表头，使用备用列索引
+    * Use fallback column positions if variable names are not identified
     if "`code_var'" == "" local code_var : word 1 of `allvars'
     if "`year_var'" == "" local year_var : word 3 of `allvars'
     if "`gov_var'" == "" local gov_var : word 9 of `allvars' 
     
-    * 清洗合并键：国家代码统一转为大写字符串，年份强制转为数值型
+    * Standardise merge keys: uppercase country codes and numeric years
     capture tostring `code_var', replace format(%12.0f)
     rename `code_var' code
     replace code = upper(strtrim(code))
@@ -38,7 +37,7 @@ foreach s of local sheets {
     capture destring `year_var', replace force
     rename `year_var' year
     
-    * 提取治理指标数据并去重
+    * Extract governance estimates and remove duplicates
     rename `gov_var' est_`s'
     capture destring est_`s', replace force
     
@@ -46,17 +45,17 @@ foreach s of local sheets {
     drop if missing(code) | missing(year)
     duplicates drop code year, force
     
-    * 保存临时文件
+    * Save temporary datasets
     tempfile tf_`s'
     save "`tf_`s''", replace
 }
 
 * ==========================================
-* 2. 加载主文件并统一合并键格式
+* 2. Load the Main Dataset and Standardise Merge Keys
 * ==========================================
 use "`main_file'", clear
 
-* 确保主文件的国家代码和年份格式与 Excel 端完全一致
+* Ensure consistent country code and year formats across datasets
 capture rename CODE code
 capture rename YEAR year
 capture tostring code, replace format(%12.0f)
@@ -64,19 +63,19 @@ replace code = upper(strtrim(code))
 capture destring year, replace force
 
 * ==========================================
-* 3. 循环合并 6 个指标的临时文件
+* 3. Merge the Six Governance Indicators
 * ==========================================
 foreach s of local sheets {
-    * 一对一合并，且仅保留主面板中存在的国家-年份
+    * Perform a one-to-one merge, retaining only country-year observations in the main panel
     merge 1:1 code year using "`tf_`s''", keep(master match)
     drop _merge
 }
 
 * ==========================================
-* 4. 排序并保存最终结果
+* 4. Sort and Save the Merged WGI Dataset
 * ==========================================
 sort code year
-save "merged_WGI_panel.dta", replace
+save "data/processed/merged_WGI_panel.dta", replace
 
 * ==========================================
 * 5. Extract geographic region
@@ -104,7 +103,7 @@ save "`region_data'", replace
 * ==========================================
 * 6. Merge geographic region
 * ==========================================
-use "merged_WGI_panel.dta", clear
+use "data/processed/merged_WGI_panel.dta", clear
 
 merge m:1 code using "`region_data'", keep(master match)
 
@@ -124,4 +123,4 @@ assert _N == 1640
 
 sort code year
 
-save "merged_WGI_panel_region.dta", replace
+save "data/processed/merged_WGI_panel_region.dta", replace
