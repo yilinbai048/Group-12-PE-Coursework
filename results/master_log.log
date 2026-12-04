@@ -1,0 +1,1827 @@
+--------------------------------------------------------------------------------------------------------------------------------------------------
+      name:  <unnamed>
+       log:  /Users/baiyilin/Documents/GitHub/Group-12-PE-Coursework/results/master_log.log
+  log type:  text
+ opened on:   4 Dec 2026, 15:27:44
+
+. 
+. * 1. Data Cleaning
+. do "code/12.4_data clean.do"
+
+. clear all
+
+. set more off
+
+. * Run from the GitHub repository root
+. dir
+
+total 16
+drwxr-xr-x  6 baiyilin  staff  192 Dec  4 15:19 code/
+drwxr-xr-x  5 baiyilin  staff  160 Dec  4 15:11 data/
+-rw-r--r--@ 1 baiyilin  staff  778 Dec  4 15:26 master.do
+-rw-r--r--@ 1 baiyilin  staff   24 Dec  3 15:12 README.md
+drwxr-xr-x  6 baiyilin  staff  192 Dec  4 15:27 results/
+
+. 
+. * ==========================================
+. * 1. Process Trade (% of GDP)
+. * ==========================================
+. import excel using "data/raw/Trade (% of GDP).xls", sheet("Data") cellrange(A4) firstrow clear
+(70 vars, 266 obs)
+
+. unab vlist : _all
+
+. local v1 : word 1 of `vlist'
+
+. local v2 : word 2 of `vlist'
+
+. local v3 : word 3 of `vlist'
+
+. local v4 : word 4 of `vlist'
+
+. rename `v1' country
+
+. rename `v2' code
+
+. rename `v3' ind_name
+
+. rename `v4' ind_code
+
+. drop ind_name ind_code
+
+. 
+. local i = 1960
+
+. foreach var of varlist _all {
+  2.     if "`var'" != "country" & "`var'" != "code" {
+  3.         rename `var' v`i'
+  4.         local i = `i' + 1
+  5.     }
+  6. }
+
+. replace country = strtrim(country)
+(0 real changes made)
+
+. replace code = strtrim(code)
+(0 real changes made)
+
+. reshape long v, i(country code) j(year)
+(j = 1960 1961 1962 1963 1964 1965 1966 1967 1968 1969 1970 1971 1972 1973 1974 1975 1976 1977 1978 1979 1980 1981 1982 1983 1984 1985 1986 1987 1
+> 988 1989 1990 1991 1992 1993 1994 1995 1996 1997 1998 1999 2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2012 2013 2014 2015 2016 
+> 2017 2018 2019 2020 2021 2022 2023 2024 2025)
+
+Data                               Wide   ->   Long
+-----------------------------------------------------------------------------
+Number of observations              266   ->   17,556      
+Number of variables                  68   ->   4           
+j variable (66 values)                    ->   year
+xij variables:
+                  v1960 v1961 ... v2025   ->   v
+-----------------------------------------------------------------------------
+
+. capture destring v, replace force
+
+. rename v trade
+
+. save "temp_trade.dta", replace
+(file temp_trade.dta not found)
+file temp_trade.dta saved
+
+. 
+. * ==========================================
+. * 2. Process Foreign Direct Investment
+. * ==========================================
+. import excel using "data/raw/Foreign direct investment, net inflows (% of GDP).xls", sheet("Data") cellrange(A4) firstrow clear
+(70 vars, 266 obs)
+
+. unab vlist : _all
+
+. local v1 : word 1 of `vlist'
+
+. local v2 : word 2 of `vlist'
+
+. local v3 : word 3 of `vlist'
+
+. local v4 : word 4 of `vlist'
+
+. rename `v1' country
+
+. rename `v2' code
+
+. rename `v3' ind_name
+
+. rename `v4' ind_code
+
+. drop ind_name ind_code
+
+. local i = 1960
+
+. foreach var of varlist _all {
+  2.     if "`var'" != "country" & "`var'" != "code" {
+  3.         rename `var' v`i'
+  4.         local i = `i' + 1
+  5.     }
+  6. }
+
+. replace country = strtrim(country)
+(0 real changes made)
+
+. replace code = strtrim(code)
+(0 real changes made)
+
+. reshape long v, i(country code) j(year)
+(j = 1960 1961 1962 1963 1964 1965 1966 1967 1968 1969 1970 1971 1972 1973 1974 1975 1976 1977 1978 1979 1980 1981 1982 1983 1984 1985 1986 1987 1
+> 988 1989 1990 1991 1992 1993 1994 1995 1996 1997 1998 1999 2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2012 2013 2014 2015 2016 
+> 2017 2018 2019 2020 2021 2022 2023 2024 2025)
+
+Data                               Wide   ->   Long
+-----------------------------------------------------------------------------
+Number of observations              266   ->   17,556      
+Number of variables                  68   ->   4           
+j variable (66 values)                    ->   year
+xij variables:
+                  v1960 v1961 ... v2025   ->   v
+-----------------------------------------------------------------------------
+
+. capture destring v, replace force
+
+. rename v fdi
+
+. save "temp_fdi.dta", replace
+(file temp_fdi.dta not found)
+file temp_fdi.dta saved
+
+. 
+. * ==========================================
+. * 3. Process Inflation
+. * ==========================================
+. import excel using "data/raw/Inflation, consumer prices (annual %).xls", sheet("Data") cellrange(A4) firstrow clear
+(70 vars, 266 obs)
+
+. unab vlist : _all
+
+. local v1 : word 1 of `vlist'
+
+. local v2 : word 2 of `vlist'
+
+. local v3 : word 3 of `vlist'
+
+. local v4 : word 4 of `vlist'
+
+. rename `v1' country
+
+. rename `v2' code
+
+. rename `v3' ind_name
+
+. rename `v4' ind_code
+
+. drop ind_name ind_code
+
+. local i = 1960
+
+. foreach var of varlist _all {
+  2.     if "`var'" != "country" & "`var'" != "code" {
+  3.         rename `var' v`i'
+  4.         local i = `i' + 1
+  5.     }
+  6. }
+
+. replace country = strtrim(country)
+(0 real changes made)
+
+. replace code = strtrim(code)
+(0 real changes made)
+
+. reshape long v, i(country code) j(year)
+(j = 1960 1961 1962 1963 1964 1965 1966 1967 1968 1969 1970 1971 1972 1973 1974 1975 1976 1977 1978 1979 1980 1981 1982 1983 1984 1985 1986 1987 1
+> 988 1989 1990 1991 1992 1993 1994 1995 1996 1997 1998 1999 2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2012 2013 2014 2015 2016 
+> 2017 2018 2019 2020 2021 2022 2023 2024 2025)
+
+Data                               Wide   ->   Long
+-----------------------------------------------------------------------------
+Number of observations              266   ->   17,556      
+Number of variables                  68   ->   4           
+j variable (66 values)                    ->   year
+xij variables:
+                  v1960 v1961 ... v2025   ->   v
+-----------------------------------------------------------------------------
+
+. capture destring v, replace force
+
+. rename v inflation
+
+. save "temp_inflation.dta", replace
+(file temp_inflation.dta not found)
+file temp_inflation.dta saved
+
+. 
+. * ==========================================
+. * 4. Process Population Data
+. * ==========================================
+. import excel using "data/raw/Population, total.xls", sheet("Data") cellrange(A4) firstrow clear
+(70 vars, 266 obs)
+
+. unab vlist : _all
+
+. local v1 : word 1 of `vlist'
+
+. local v2 : word 2 of `vlist'
+
+. local v3 : word 3 of `vlist'
+
+. local v4 : word 4 of `vlist'
+
+. rename `v1' country
+
+. rename `v2' code
+
+. rename `v3' ind_name
+
+. rename `v4' ind_code
+
+. drop ind_name ind_code
+
+. local i = 1960
+
+. foreach var of varlist _all {
+  2.     if "`var'" != "country" & "`var'" != "code" {
+  3.         rename `var' v`i'
+  4.         local i = `i' + 1
+  5.     }
+  6. }
+
+. replace country = strtrim(country)
+(0 real changes made)
+
+. replace code = strtrim(code)
+(0 real changes made)
+
+. reshape long v, i(country code) j(year)
+(j = 1960 1961 1962 1963 1964 1965 1966 1967 1968 1969 1970 1971 1972 1973 1974 1975 1976 1977 1978 1979 1980 1981 1982 1983 1984 1985 1986 1987 1
+> 988 1989 1990 1991 1992 1993 1994 1995 1996 1997 1998 1999 2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2012 2013 2014 2015 2016 
+> 2017 2018 2019 2020 2021 2022 2023 2024 2025)
+
+Data                               Wide   ->   Long
+-----------------------------------------------------------------------------
+Number of observations              266   ->   17,556      
+Number of variables                  68   ->   4           
+j variable (66 values)                    ->   year
+xij variables:
+                  v1960 v1961 ... v2025   ->   v
+-----------------------------------------------------------------------------
+
+. capture destring v, replace force
+
+. rename v pop
+
+. save "temp_pop.dta", replace
+(file temp_pop.dta not found)
+file temp_pop.dta saved
+
+. 
+. * ==========================================
+. * 5. Process GDP per Capita
+. * ==========================================
+. import excel using "data/raw/GDP per capita (current US$).xls", sheet("Data") cellrange(A4) firstrow clear
+(70 vars, 266 obs)
+
+. unab vlist : _all
+
+. local v1 : word 1 of `vlist'
+
+. local v2 : word 2 of `vlist'
+
+. local v3 : word 3 of `vlist'
+
+. local v4 : word 4 of `vlist'
+
+. rename `v1' country
+
+. rename `v2' code
+
+. rename `v3' ind_name
+
+. rename `v4' ind_code
+
+. drop ind_name ind_code
+
+. local i = 1960
+
+. foreach var of varlist _all {
+  2.     if "`var'" != "country" & "`var'" != "code" {
+  3.         rename `var' v`i'
+  4.         local i = `i' + 1
+  5.     }
+  6. }
+
+. replace country = strtrim(country)
+(0 real changes made)
+
+. replace code = strtrim(code)
+(0 real changes made)
+
+. reshape long v, i(country code) j(year)
+(j = 1960 1961 1962 1963 1964 1965 1966 1967 1968 1969 1970 1971 1972 1973 1974 1975 1976 1977 1978 1979 1980 1981 1982 1983 1984 1985 1986 1987 1
+> 988 1989 1990 1991 1992 1993 1994 1995 1996 1997 1998 1999 2000 2001 2002 2003 2004 2005 2006 2007 2008 2009 2010 2011 2012 2013 2014 2015 2016 
+> 2017 2018 2019 2020 2021 2022 2023 2024 2025)
+
+Data                               Wide   ->   Long
+-----------------------------------------------------------------------------
+Number of observations              266   ->   17,556      
+Number of variables                  68   ->   4           
+j variable (66 values)                    ->   year
+xij variables:
+                  v1960 v1961 ... v2025   ->   v
+-----------------------------------------------------------------------------
+
+. capture destring v, replace force
+
+. rename v gdp_pc
+
+. save "temp_gdp_pc.dta", replace
+(file temp_gdp_pc.dta not found)
+file temp_gdp_pc.dta saved
+
+. 
+. * ==========================================
+. * 6. Merge Datasets
+. * ==========================================
+. use "temp_trade.dta", clear
+
+. merge 1:1 country code year using "temp_fdi.dta", nogenerate
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            17,556  
+    -----------------------------------------
+
+. merge 1:1 country code year using "temp_inflation.dta", nogenerate
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            17,556  
+    -----------------------------------------
+
+. merge 1:1 country code year using "temp_pop.dta", nogenerate
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            17,556  
+    -----------------------------------------
+
+. merge 1:1 country code year using "temp_gdp_pc.dta", nogenerate
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            17,556  
+    -----------------------------------------
+
+. 
+. * ==========================================
+. * 7. Merge Income Classification Data
+. * ==========================================
+. import excel using "data/raw/income classfication.xlsx", firstrow clear
+(5 vars, 268 obs)
+
+. 
+. capture rename Economy economy
+
+. capture rename Code code
+
+. capture rename code code
+
+. capture rename "Income group" income_group
+
+. capture rename Incomegroup income_group
+
+. 
+. replace code = strtrim(code)
+(0 real changes made)
+
+. 
+. keep code income_group
+
+. duplicates drop code, force
+
+Duplicates in terms of code
+
+(1 observation deleted)
+
+. save "temp_income.dta", replace
+(file temp_income.dta not found)
+file temp_income.dta saved
+
+. 
+. use "temp_trade.dta", clear
+
+. merge 1:1 country code year using "temp_fdi.dta", nogenerate
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            17,556  
+    -----------------------------------------
+
+. merge 1:1 country code year using "temp_inflation.dta", nogenerate
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            17,556  
+    -----------------------------------------
+
+. merge 1:1 country code year using "temp_pop.dta", nogenerate
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            17,556  
+    -----------------------------------------
+
+. merge 1:1 country code year using "temp_gdp_pc.dta", nogenerate
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                            17,556  
+    -----------------------------------------
+
+. 
+. merge m:1 code using "temp_income.dta", keep(master match) nogenerate
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                            66
+        from master                        66  
+        from using                          0  
+
+    Matched                            17,490  
+    -----------------------------------------
+
+. 
+. * ==========================================
+. * 8. Sort, Declare Panel Structure, Reorder Variables and Save
+. * ==========================================
+. * Sort by country name, country code and year
+. sort country code year
+
+. 
+. * Reorder variables, placing income classification last
+. order country code year trade fdi inflation pop gdp_pc income_group
+
+. 
+. * Declare panel structure for fixed effects models and lagged variables
+. capture xtset code year
+
+. 
+. * Save the merged dataset
+. save "data/processed/Final_Panel_Data_With_Income.dta", replace
+file data/processed/Final_Panel_Data_With_Income.dta saved
+
+. display "全部处理完成！最终数据已排序并保存为 Final_Panel_Data_With_Income.dta"
+全部处理完成！最终数据已排序并保存为 Final_Panel_Data_With_Income.dta
+
+. 
+. * ==========================================
+. * 9. Remove Temporary Files
+. * ==========================================
+. capture erase temp_trade.dta
+
+. capture erase temp_fdi.dta
+
+. capture erase temp_inflation.dta
+
+. capture erase temp_pop.dta
+
+. capture erase temp_gdp_pc.dta
+
+. capture erase temp_income.dta
+
+. 
+. * ==========================================
+. * 10. Define the Study Period
+. * ==========================================
+. local start = 2005
+
+. local end   = 2024
+
+. keep if inrange(year, `start', `end')
+(12,236 observations deleted)
+
+. 
+. * Exclude observations with missing values in regression variables
+. drop if missing(trade, fdi, inflation, pop, gdp_pc)
+(1,300 observations deleted)
+
+. drop if missing(strtrim(income_group))
+(832 observations deleted)
+
+. 
+. * Retain only economies with complete annual data throughout the study period
+. isid code year
+
+. bysort code (year): keep if _N == (`end' - `start' + 1)
+(468 observations deleted)
+
+. 
+. * Declare the panel structure and examine the sample size
+. encode code, gen(country_id)
+
+. xtset country_id year
+
+Panel variable: country_id (strongly balanced)
+ Time variable: year, 2005 to 2024
+         Delta: 1 unit
+
+. xtdescribe
+
+country_id:  1, 2, ..., 136                                  n =        136
+    year:  2005, 2006, ..., 2024                             T =         20
+           Delta(year) = 1 unit
+           Span(year)  = 20 periods
+           (country_id*year uniquely identifies each observation)
+
+Distribution of T_i:   min      5%     25%       50%       75%     95%     max
+                        20      20      20        20        20      20      20
+
+     Freq.  Percent    Cum. |  Pattern
+ ---------------------------+----------------------
+      136    100.00  100.00 |  11111111111111111111
+ ---------------------------+----------------------
+      136    100.00         |  XXXXXXXXXXXXXXXXXXXX
+
+. 
+. save "data/processed/11.30_balanced_panel_2005_2024.dta", replace
+file data/processed/11.30_balanced_panel_2005_2024.dta saved
+
+. 
+end of do-file
+
+. 
+. * 2. RQ1 Analysis
+. do "code/12.4_RQ1.do"
+
+. * RQ1: Trade openness and FDI, 2005-2024
+. clear all
+
+. set more off
+
+. 
+. use "data/processed/11.30_balanced_panel_2005_2024.dta", clear
+
+. 
+. capture mkdir "results"
+
+. capture mkdir "results/RQ1_results"
+
+. 
+. * 1. Select Low income, Lower middle income, Upper middle income economies and construct a balanced panel
+. local start 2005
+
+. local end   2024
+
+. 
+. keep if inrange(year, `start', `end')
+(0 observations deleted)
+
+. keep if inlist(strtrim(income_group), ///
+>     "Low income", "Lower middle income", "Upper middle income")
+(1,080 observations deleted)
+
+. drop if missing(fdi, trade, gdp_pc, pop, inflation)
+(0 observations deleted)
+
+. 
+. isid code year
+
+. bysort code (year): keep if _N == (`end' - `start' + 1)
+(0 observations deleted)
+
+. 
+. xtset country_id year
+
+Panel variable: country_id (strongly balanced)
+ Time variable: year, 2005 to 2024
+         Delta: 1 unit
+
+. xtdescribe
+
+country_id:  1, 2, ..., 136                                  n =         82
+    year:  2005, 2006, ..., 2024                             T =         20
+           Delta(year) = 1 unit
+           Span(year)  = 20 periods
+           (country_id*year uniquely identifies each observation)
+
+Distribution of T_i:   min      5%     25%       50%       75%     95%     max
+                        20      20      20        20        20      20      20
+
+     Freq.  Percent    Cum. |  Pattern
+ ---------------------------+----------------------
+       82    100.00  100.00 |  11111111111111111111
+ ---------------------------+----------------------
+       82    100.00         |  XXXXXXXXXXXXXXXXXXXX
+
+. save "data/processed/12.2_balanced_panel_2005_2024.dta", replace
+file data/processed/12.2_balanced_panel_2005_2024.dta saved
+
+. 
+. * 2. Variable Construction
+. generate double ln_gdppc = ln(gdp_pc)
+
+. generate double ln_population = ln(pop)
+
+. 
+. label variable fdi "FDI net inflows (% of GDP)"
+
+. label variable trade "Trade openness (% of GDP)"
+
+. label variable ln_gdppc "Log GDP per capita"
+
+. label variable ln_population "Log population"
+
+. label variable inflation "Inflation (%)"
+
+. 
+. * 3. Descriptive Statistics and Correlation Analysis
+. tabstat fdi trade gdp_pc pop inflation, ///
+>     statistics(n mean sd min p50 max) columns(statistics)
+
+    Variable |         N      Mean        SD       Min       p50       Max
+-------------+------------------------------------------------------------
+         fdi |      1640  3.507271  4.663045 -37.17265  2.496992  43.91211
+       trade |      1640  74.19272  31.31158  18.65476  68.98621  203.8546
+      gdp_pc |      1640  3689.231  2993.838  305.8121  2990.604  18210.56
+         pop |      1640  6.28e+07  2.08e+08    104175  1.25e+07  1.45e+09
+   inflation |      1640  6.006345  6.600347 -10.06749  4.517147  72.30883
+--------------------------------------------------------------------------
+
+. 
+. pwcorr fdi trade ln_gdppc ln_population inflation, obs sig
+
+             |      fdi    trade ln_gdppc ln_pop~n inflat~n
+-------------+---------------------------------------------
+         fdi |   1.0000 
+             |
+             |     1640
+             |
+       trade |   0.3340   1.0000 
+             |   0.0000
+             |     1640     1640
+             |
+    ln_gdppc |  -0.0567   0.2724   1.0000 
+             |   0.0215   0.0000
+             |     1640     1640     1640
+             |
+ln_populat~n |  -0.1377  -0.3681  -0.0346   1.0000 
+             |   0.0000   0.0000   0.1619
+             |     1640     1640     1640     1640
+             |
+   inflation |   0.0181  -0.0075  -0.0352   0.1778   1.0000 
+             |   0.4645   0.7605   0.1544   0.0000
+             |     1640     1640     1640     1640     1640
+             |
+
+. 
+. * 4. Scatter Plot and Linear Fit
+. twoway ///
+>     (scatter fdi trade, msize(vsmall) mcolor(navy%30)) ///
+>     (lfit fdi trade, lcolor(maroon)), ///
+>     title("Trade openness and FDI, `start'-`end'") ///
+>     xtitle("Trade openness (% of GDP)") ///
+>     ytitle("FDI net inflows (% of GDP)") ///
+>     legend(order(1 "Country-year" 2 "Linear fit")) ///
+>     graphregion(color(white))
+
+. 
+. graph export "results/RQ1_results/RQ1_scatter.png", replace width(2400)
+file /Users/baiyilin/Documents/GitHub/Group-12-PE-Coursework/results/RQ1_results/RQ1_scatter.png saved as PNG format
+
+. 
+. * 5. Annual Trends with Equal Weighting across Economies
+. preserve
+
+. collapse (mean) trade fdi, by(year)
+
+. 
+. twoway line trade year, lcolor(navy) ///
+>     title("Mean trade openness, `start'-`end'") ///
+>     xtitle("Year") ytitle("Trade openness (% of GDP)") ///
+>     graphregion(color(white)) name(trade_trend, replace)
+
+. 
+. twoway line fdi year, lcolor(maroon) ///
+>     title("Mean FDI inflows, `start'-`end'") ///
+>     xtitle("Year") ytitle("FDI net inflows (% of GDP)") ///
+>     graphregion(color(white)) name(fdi_trend, replace)
+
+. 
+. graph combine trade_trend fdi_trend, cols(1) graphregion(color(white))
+
+. graph export "results/RQ1_results/RQ1_trends.png", replace width(2400)
+file /Users/baiyilin/Documents/GitHub/Group-12-PE-Coursework/results/RQ1_results/RQ1_trends.png saved as PNG format
+
+. restore
+
+. 
+. 
+. * 6. Two-Way Fixed Effects Regressions with Standard Errors Clustered at the Country Level
+. reghdfe fdi trade, absorb(country_id year) vce(cluster country_id)
+(MWFE estimator converged in 2 iterations)
+
+HDFE Linear regression                            Number of obs   =      1,640
+Absorbing 2 HDFE groups                           F(   1,     81) =      13.12
+Statistics robust to heteroskedasticity           Prob > F        =     0.0005
+                                                  R-squared       =     0.4590
+                                                  Adj R-squared   =     0.4235
+                                                  Within R-sq.    =     0.0570
+Number of clusters (country_id) =         82      Root MSE        =     3.5405
+
+                            (Std. err. adjusted for 82 clusters in country_id)
+------------------------------------------------------------------------------
+             |               Robust
+         fdi | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+       trade |   .0729703   .0201432     3.62   0.001     .0328917     .113049
+       _cons |  -1.906597   1.494478    -1.28   0.206    -4.880139    1.066945
+------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+  country_id |        82          82           0    *|
+        year |        20           1          19     |
+-----------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+. estimates store m1
+
+. 
+. reghdfe fdi trade ln_gdppc, ///
+>     absorb(country_id year) vce(cluster country_id)
+(MWFE estimator converged in 2 iterations)
+
+HDFE Linear regression                            Number of obs   =      1,640
+Absorbing 2 HDFE groups                           F(   2,     81) =       6.99
+Statistics robust to heteroskedasticity           Prob > F        =     0.0016
+                                                  R-squared       =     0.4591
+                                                  Adj R-squared   =     0.4232
+                                                  Within R-sq.    =     0.0570
+Number of clusters (country_id) =         82      Root MSE        =     3.5416
+
+                            (Std. err. adjusted for 82 clusters in country_id)
+------------------------------------------------------------------------------
+             |               Robust
+         fdi | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+       trade |   .0728124   .0203474     3.58   0.001     .0323275    .1132973
+    ln_gdppc |  -.1253671   .8148212    -0.15   0.878    -1.746606    1.495872
+       _cons |  -.9101684   6.934894    -0.13   0.896    -14.70843    12.88809
+------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+  country_id |        82          82           0    *|
+        year |        20           1          19     |
+-----------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+. estimates store m2
+
+. 
+. reghdfe fdi trade ln_gdppc ln_population, ///
+>     absorb(country_id year) vce(cluster country_id)
+(MWFE estimator converged in 2 iterations)
+
+HDFE Linear regression                            Number of obs   =      1,640
+Absorbing 2 HDFE groups                           F(   3,     81) =       5.56
+Statistics robust to heteroskedasticity           Prob > F        =     0.0016
+                                                  R-squared       =     0.4632
+                                                  Adj R-squared   =     0.4272
+                                                  Within R-sq.    =     0.0643
+Number of clusters (country_id) =         82      Root MSE        =     3.5291
+
+                             (Std. err. adjusted for 82 clusters in country_id)
+-------------------------------------------------------------------------------
+              |               Robust
+          fdi | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------+----------------------------------------------------------------
+        trade |   .0786797   .0205319     3.83   0.000     .0378276    .1195319
+     ln_gdppc |   .4995606   .7842681     0.64   0.526    -1.060887    2.060008
+ln_population |   4.990635   2.094494     2.38   0.020     .8232488    9.158022
+        _cons |  -87.22773   35.44187    -2.46   0.016    -157.7459   -16.70952
+-------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+  country_id |        82          82           0    *|
+        year |        20           1          19     |
+-----------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+. estimates store m3
+
+. 
+. reghdfe fdi trade ln_gdppc ln_population inflation, ///
+>     absorb(country_id year) vce(cluster country_id)
+(MWFE estimator converged in 2 iterations)
+
+HDFE Linear regression                            Number of obs   =      1,640
+Absorbing 2 HDFE groups                           F(   4,     81) =       4.49
+Statistics robust to heteroskedasticity           Prob > F        =     0.0025
+                                                  R-squared       =     0.4636
+                                                  Adj R-squared   =     0.4273
+                                                  Within R-sq.    =     0.0649
+Number of clusters (country_id) =         82      Root MSE        =     3.5290
+
+                             (Std. err. adjusted for 82 clusters in country_id)
+-------------------------------------------------------------------------------
+              |               Robust
+          fdi | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------+----------------------------------------------------------------
+        trade |   .0780743    .020586     3.79   0.000     .0371147    .1190339
+     ln_gdppc |   .6085608   .8165232     0.75   0.458    -1.016064    2.233186
+ln_population |   5.084954   2.097635     2.42   0.018     .9113192    9.258589
+    inflation |   .0194269   .0209633     0.93   0.357    -.0222835    .0611372
+        _cons |  -89.68598   35.64391    -2.52   0.014    -160.6062   -18.76578
+-------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+  country_id |        82          82           0    *|
+        year |        20           1          19     |
+-----------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+. estimates store m4
+
+. 
+. esttab m1 m2 m3 m4 using "results/RQ1_results/RQ1_baseline.rtf", ///
+>     replace b(4) se(4) ///
+>     star(* 0.10 ** 0.05 *** 0.01) stats(N r2 r2_within)
+(output written to results/RQ1_results/RQ1_baseline.rtf)
+
+.         
+. 
+. *7.Robustness Check for Potential Endogeneity
+. 
+. * Model 1: Baseline
+. reghdfe fdi trade ln_gdppc ln_population inflation, ///
+>     absorb(country_id year) vce(cluster country_id)
+(MWFE estimator converged in 2 iterations)
+
+HDFE Linear regression                            Number of obs   =      1,640
+Absorbing 2 HDFE groups                           F(   4,     81) =       4.49
+Statistics robust to heteroskedasticity           Prob > F        =     0.0025
+                                                  R-squared       =     0.4636
+                                                  Adj R-squared   =     0.4273
+                                                  Within R-sq.    =     0.0649
+Number of clusters (country_id) =         82      Root MSE        =     3.5290
+
+                             (Std. err. adjusted for 82 clusters in country_id)
+-------------------------------------------------------------------------------
+              |               Robust
+          fdi | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------+----------------------------------------------------------------
+        trade |   .0780743    .020586     3.79   0.000     .0371147    .1190339
+     ln_gdppc |   .6085608   .8165232     0.75   0.458    -1.016064    2.233186
+ln_population |   5.084954   2.097635     2.42   0.018     .9113192    9.258589
+    inflation |   .0194269   .0209633     0.93   0.357    -.0222835    .0611372
+        _cons |  -89.68598   35.64391    -2.52   0.014    -160.6062   -18.76578
+-------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+  country_id |        82          82           0    *|
+        year |        20           1          19     |
+-----------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+. estimates store baseline
+
+. 
+. 
+. * Model 2: Lag 1
+. reghdfe fdi L1.trade ln_gdppc ln_population inflation, ///
+>     absorb(country_id year) vce(cluster country_id)
+(MWFE estimator converged in 2 iterations)
+
+HDFE Linear regression                            Number of obs   =      1,558
+Absorbing 2 HDFE groups                           F(   4,     81) =       5.07
+Statistics robust to heteroskedasticity           Prob > F        =     0.0011
+                                                  R-squared       =     0.4681
+                                                  Adj R-squared   =     0.4304
+                                                  Within R-sq.    =     0.0428
+Number of clusters (country_id) =         82      Root MSE        =     3.5011
+
+                             (Std. err. adjusted for 82 clusters in country_id)
+-------------------------------------------------------------------------------
+              |               Robust
+          fdi | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------+----------------------------------------------------------------
+        trade |
+          L1. |   .0614243   .0141174     4.35   0.000     .0333351    .0895135
+              |
+     ln_gdppc |   .3682786   .7919465     0.47   0.643    -1.207446    1.944004
+ln_population |   4.390044   2.291427     1.92   0.059     -.169176    8.949265
+    inflation |   .0194668   .0217856     0.89   0.374    -.0238797    .0628132
+        _cons |   -75.3359   38.81536    -1.94   0.056    -152.5663     1.89449
+-------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+  country_id |        82          82           0    *|
+        year |        19           1          18     |
+-----------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+. estimates store lag1
+
+. 
+. * Model 3: Lag 2
+. reghdfe fdi L2.trade ln_gdppc ln_population inflation, ///
+>     absorb(country_id year) vce(cluster country_id)
+(MWFE estimator converged in 2 iterations)
+
+HDFE Linear regression                            Number of obs   =      1,476
+Absorbing 2 HDFE groups                           F(   4,     81) =       4.06
+Statistics robust to heteroskedasticity           Prob > F        =     0.0047
+                                                  R-squared       =     0.4690
+                                                  Adj R-squared   =     0.4296
+                                                  Within R-sq.    =     0.0184
+Number of clusters (country_id) =         82      Root MSE        =     3.5119
+
+                             (Std. err. adjusted for 82 clusters in country_id)
+-------------------------------------------------------------------------------
+              |               Robust
+          fdi | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------+----------------------------------------------------------------
+        trade |
+          L2. |   .0384237   .0115114     3.34   0.001     .0155195    .0613278
+              |
+     ln_gdppc |   .2138555   .7715502     0.28   0.782    -1.321287    1.748998
+ln_population |   2.645739   2.275399     1.16   0.248    -1.881591    7.173069
+    inflation |   .0313346   .0230835     1.36   0.178    -.0145944    .0772636
+        _cons |  -44.23538   38.39937    -1.15   0.253    -120.6381    32.16733
+-------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+  country_id |        82          82           0    *|
+        year |        18           1          17     |
+-----------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+. estimates store lag2
+
+. 
+. * Regression table
+. esttab baseline lag1 lag2 using "results/RQ1_results/RQ1_robustness.rtf", ///
+>     replace b(4) se(4) ///
+>     star(* 0.10 ** 0.05 *** 0.01) ///
+>     stats(N r2 r2_a, fmt(0 4 4)) ///
+>     mtitles("Baseline" "Lag 1" "Lag 2") ///
+>     title("Robustness Check: Lagged Trade Openness")
+(output written to results/RQ1_results/RQ1_robustness.rtf)
+
+. 
+end of do-file
+
+. 
+. * 3. Merge WGI and Geographic Region Data
+. do "code/12.4_merge rq2.do"
+
+. clear all
+
+. set more off
+
+. 
+. * Define file paths
+. local main_file "data/processed/12.2_balanced_panel_2005_2024.dta"
+
+. local excel_file "data/raw/WDIdata.xlsx"
+
+. local sheets "va pv ge rq rl cc"
+
+. 
+. * ==========================================
+. * 1. Extract Governance Indicators from Six Excel Worksheets
+. * ==========================================
+. foreach s of local sheets {
+  2.     import excel using "`excel_file'", sheet("`s'") firstrow clear
+  3.     
+.     * Identify variable names (Code, Year, Governance Estimate)
+.     unab allvars : _all
+  4.     local code_var ""
+  5.     local year_var ""
+  6.     local gov_var ""
+  7.     
+.     foreach v of local allvars {
+  8.         if strpos(lower("`v'"), "code") > 0 local code_var "`v'"
+  9.         if strpos(lower("`v'"), "year") > 0 local year_var "`v'"
+ 10.         if strpos(lower("`v'"), "governance") > 0 & strpos(lower("`v'"), "estimate") > 0 local gov_var "`v'"
+ 11.     }
+ 12.     
+.     * Use fallback column positions if variable names are not identified
+.     if "`code_var'" == "" local code_var : word 1 of `allvars'
+ 13.     if "`year_var'" == "" local year_var : word 3 of `allvars'
+ 14.     if "`gov_var'" == "" local gov_var : word 9 of `allvars' 
+ 15.     
+.     * Standardise merge keys: uppercase country codes and numeric years
+.     capture tostring `code_var', replace format(%12.0f)
+ 16.     rename `code_var' code
+ 17.     replace code = upper(strtrim(code))
+ 18.     
+.     capture destring `year_var', replace force
+ 19.     rename `year_var' year
+ 20.     
+.     * Extract governance estimates and remove duplicates
+.     rename `gov_var' est_`s'
+ 21.     capture destring est_`s', replace force
+ 22.     
+.     keep code year est_`s'
+ 23.     drop if missing(code) | missing(year)
+ 24.     duplicates drop code year, force
+ 25.     
+.     * Save temporary datasets
+.     tempfile tf_`s'
+ 26.     save "`tf_`s''", replace
+ 27. }
+(51 vars, 5,652 obs)
+(0 real changes made)
+(0 observations deleted)
+
+Duplicates in terms of code year
+
+(0 observations are duplicates)
+(file /var/folders/k8/q78h8txx15n81qrp6rnc6lg40000gn/T//S_74345.000001 not found)
+file /var/folders/k8/q78h8txx15n81qrp6rnc6lg40000gn/T//S_74345.000001 saved as .dta format
+(51 vars, 5,644 obs)
+(0 real changes made)
+(0 observations deleted)
+
+Duplicates in terms of code year
+
+(0 observations are duplicates)
+(file /var/folders/k8/q78h8txx15n81qrp6rnc6lg40000gn/T//S_74345.000002 not found)
+file /var/folders/k8/q78h8txx15n81qrp6rnc6lg40000gn/T//S_74345.000002 saved as .dta format
+(51 vars, 5,553 obs)
+(0 real changes made)
+(0 observations deleted)
+
+Duplicates in terms of code year
+
+(0 observations are duplicates)
+(file /var/folders/k8/q78h8txx15n81qrp6rnc6lg40000gn/T//S_74345.000003 not found)
+file /var/folders/k8/q78h8txx15n81qrp6rnc6lg40000gn/T//S_74345.000003 saved as .dta format
+(51 vars, 5,554 obs)
+(0 real changes made)
+(0 observations deleted)
+
+Duplicates in terms of code year
+
+(0 observations are duplicates)
+(file /var/folders/k8/q78h8txx15n81qrp6rnc6lg40000gn/T//S_74345.000004 not found)
+file /var/folders/k8/q78h8txx15n81qrp6rnc6lg40000gn/T//S_74345.000004 saved as .dta format
+(51 vars, 5,691 obs)
+(0 real changes made)
+(0 observations deleted)
+
+Duplicates in terms of code year
+
+(0 observations are duplicates)
+(file /var/folders/k8/q78h8txx15n81qrp6rnc6lg40000gn/T//S_74345.000005 not found)
+file /var/folders/k8/q78h8txx15n81qrp6rnc6lg40000gn/T//S_74345.000005 saved as .dta format
+(51 vars, 5,588 obs)
+(0 real changes made)
+(0 observations deleted)
+
+Duplicates in terms of code year
+
+(0 observations are duplicates)
+(file /var/folders/k8/q78h8txx15n81qrp6rnc6lg40000gn/T//S_74345.000006 not found)
+file /var/folders/k8/q78h8txx15n81qrp6rnc6lg40000gn/T//S_74345.000006 saved as .dta format
+
+. 
+. * ==========================================
+. * 2. Load the Main Dataset and Standardise Merge Keys
+. * ==========================================
+. use "`main_file'", clear
+
+. 
+. * Ensure consistent country code and year formats across datasets
+. capture rename CODE code
+
+. capture rename YEAR year
+
+. capture tostring code, replace format(%12.0f)
+
+. replace code = upper(strtrim(code))
+(0 real changes made)
+
+. capture destring year, replace force
+
+. 
+. * ==========================================
+. * 3. Merge the Six Governance Indicators
+. * ==========================================
+. foreach s of local sheets {
+  2.     * Perform a one-to-one merge, retaining only country-year observations in the main panel
+.     merge 1:1 code year using "`tf_`s''", keep(master match)
+  3.     drop _merge
+  4. }
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                             1,640  (_merge==3)
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                             1,640  (_merge==3)
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                             1,640  (_merge==3)
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                             1,640  (_merge==3)
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                             1,640  (_merge==3)
+    -----------------------------------------
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                             1,640  (_merge==3)
+    -----------------------------------------
+
+. 
+. * ==========================================
+. * 4. Sort and Save the Merged WGI Dataset
+. * ==========================================
+. sort code year
+
+. save "data/processed/merged_WGI_panel.dta", replace
+file data/processed/merged_WGI_panel.dta saved
+
+. 
+. * ==========================================
+. * 5. Extract geographic region
+. * ==========================================
+. import excel using "`excel_file'", sheet("pv") clear
+(51 vars, 5,645 obs)
+
+. 
+. keep C D
+
+. drop in 1
+(1 observation deleted)
+
+. 
+. rename C code
+
+. rename D region
+
+. 
+. replace code = upper(strtrim(code))
+(0 real changes made)
+
+. replace region = strtrim(region)
+(0 real changes made)
+
+. 
+. drop if missing(code) | missing(region)
+(182 observations deleted)
+
+. 
+. duplicates drop code region, force
+
+Duplicates in terms of code region
+
+(5,255 observations deleted)
+
+. 
+. isid code
+
+. 
+. tempfile region_data
+
+. save "`region_data'", replace
+(file /var/folders/k8/q78h8txx15n81qrp6rnc6lg40000gn/T//S_74345.000007 not found)
+file /var/folders/k8/q78h8txx15n81qrp6rnc6lg40000gn/T//S_74345.000007 saved as .dta format
+
+. 
+. * ==========================================
+. * 6. Merge geographic region
+. * ==========================================
+. use "data/processed/merged_WGI_panel.dta", clear
+
+. 
+. merge m:1 code using "`region_data'", keep(master match)
+(variable code was str3, now str14 to accommodate using data's values)
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                             1,640  (_merge==3)
+    -----------------------------------------
+
+. 
+. tab _merge
+
+   Matching result from |
+                  merge |      Freq.     Percent        Cum.
+------------------------+-----------------------------------
+            Matched (3) |      1,640      100.00      100.00
+------------------------+-----------------------------------
+                  Total |      1,640      100.00
+
+. assert _merge == 3
+
+. assert !missing(region)
+
+. 
+. drop _merge
+
+. 
+. * ==========================================
+. * 7. Check and save final dataset
+. * ==========================================
+. tab region
+
+                    region |      Freq.     Percent        Cum.
+---------------------------+-----------------------------------
+       East Asia & Pacific |        280       17.07       17.07
+     Europe & Central Asia |        240       14.63       31.71
+ Latin America & Caribbean |        280       17.07       48.78
+Middle East & North Africa |        140        8.54       57.32
+                South Asia |        100        6.10       63.41
+        Sub-Saharan Africa |        600       36.59      100.00
+---------------------------+-----------------------------------
+                     Total |      1,640      100.00
+
+. 
+. isid code year
+
+. assert _N == 1640
+
+. 
+. sort code year
+
+. 
+. save "data/processed/merged_WGI_panel_region.dta", replace
+file data/processed/merged_WGI_panel_region.dta saved
+
+. 
+end of do-file
+
+. 
+. * 4. RQ2 Analysis
+. do "code/12.4_rq2.do"
+
+. * RQ2: Trade openness and FDI across PISI groups
+. clear all
+
+. set more off
+
+. 
+. * Load the merged panel dataset
+. use "data/processed/merged_WGI_panel_region.dta", clear
+
+. 
+. * Create the output directory
+. capture mkdir "results"
+
+. capture mkdir "results/RQ2_results"
+
+. 
+. * 1. Variable Construction
+. generate double ln_population = ln(pop)
+
+. generate double ln_gdppc = ln(gdp_pc)
+
+. 
+. xtset country_id year
+
+Panel variable: country_id (strongly balanced)
+ Time variable: year, 2005 to 2024
+         Delta: 1 unit
+
+. 
+. * 2. Construction of the Equal-Weighted PISI
+. egen double z_pv = std(est_pv)
+
+. egen double z_ge = std(est_ge)
+
+. egen double z_rl = std(est_rl)
+
+. generate double PISI = (z_pv + z_ge + z_rl) / 3
+
+. 
+. * 3. Index Sensitivity Analysis
+. * 3.1 Alternative weighting schemes
+. gen double pisi_equal = PISI
+
+. gen double pisi_pv = 0.50*z_pv + 0.25*z_ge + 0.25*z_rl
+
+. gen double pisi_ge = 0.25*z_pv + 0.50*z_ge + 0.25*z_rl
+
+. gen double pisi_rl = 0.25*z_pv + 0.25*z_ge + 0.50*z_rl
+
+. 
+. * 3.2 Country-level index sensitivity
+. preserve
+
+. 
+. collapse (mean) pisi_equal pisi_pv pisi_ge pisi_rl, by(code)
+
+. 
+. assert _N == 82
+
+. 
+. * Pearson correlation
+. pwcorr pisi_equal pisi_pv pisi_ge pisi_rl, sig
+
+             | pisi_e~l  pisi_pv  pisi_ge  pisi_rl
+-------------+------------------------------------
+  pisi_equal |   1.0000 
+             |
+             |
+     pisi_pv |   0.9881   1.0000 
+             |   0.0000
+             |
+     pisi_ge |   0.9911   0.9623   1.0000 
+             |   0.0000   0.0000
+             |
+     pisi_rl |   0.9966   0.9786   0.9869   1.0000 
+             |   0.0000   0.0000   0.0000
+             |
+
+. 
+. * Spearman rank correlation
+. spearman pisi_equal pisi_pv pisi_ge pisi_rl
+(obs=82)
+
+             | pisi_e~l  pisi_pv  pisi_ge  pisi_rl
+-------------+------------------------------------
+  pisi_equal |   1.0000 
+     pisi_pv |   0.9822   1.0000 
+     pisi_ge |   0.9899   0.9546   1.0000 
+     pisi_rl |   0.9924   0.9663   0.9834   1.0000 
+
+. 
+. * 3.3 Classification stability
+. 
+. foreach s in equal pv ge rl {
+  2.     xtile group_`s' = pisi_`s', nq(3)
+  3.     tab group_`s'
+  4. }
+
+3 quantiles |
+         of |
+ pisi_equal |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |         28       34.15       34.15
+          2 |         27       32.93       67.07
+          3 |         27       32.93      100.00
+------------+-----------------------------------
+      Total |         82      100.00
+
+3 quantiles |
+ of pisi_pv |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |         28       34.15       34.15
+          2 |         27       32.93       67.07
+          3 |         27       32.93      100.00
+------------+-----------------------------------
+      Total |         82      100.00
+
+3 quantiles |
+ of pisi_ge |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |         28       34.15       34.15
+          2 |         27       32.93       67.07
+          3 |         27       32.93      100.00
+------------+-----------------------------------
+      Total |         82      100.00
+
+3 quantiles |
+ of pisi_rl |      Freq.     Percent        Cum.
+------------+-----------------------------------
+          1 |         28       34.15       34.15
+          2 |         27       32.93       67.07
+          3 |         27       32.93      100.00
+------------+-----------------------------------
+      Total |         82      100.00
+
+. 
+. * Compare alternative groups with equal-weighted groups
+. foreach s in pv ge rl {
+  2.     tab group_equal group_`s'
+  3. 
+.     count if group_equal != group_`s'
+  4. 
+.     display "Countries reclassified (`s'): " r(N)
+  5. 
+.     display "Reclassification rate (%): " 100*r(N)/_N
+  6. 
+.     display "Classification agreement (%): " 100*(1-r(N)/_N)
+  7. }
+
+         3 |
+ quantiles |
+        of |      3 quantiles of pisi_pv
+pisi_equal |         1          2          3 |     Total
+-----------+---------------------------------+----------
+         1 |        26          2          0 |        28 
+         2 |         2         23          2 |        27 
+         3 |         0          2         25 |        27 
+-----------+---------------------------------+----------
+     Total |        28         27         27 |        82 
+  8
+Countries reclassified (pv): 8
+Reclassification rate (%): 9.7560976
+Classification agreement (%): 90.243902
+
+         3 |
+ quantiles |
+        of |      3 quantiles of pisi_ge
+pisi_equal |         1          2          3 |     Total
+-----------+---------------------------------+----------
+         1 |        26          2          0 |        28 
+         2 |         2         22          3 |        27 
+         3 |         0          3         24 |        27 
+-----------+---------------------------------+----------
+     Total |        28         27         27 |        82 
+  10
+Countries reclassified (ge): 10
+Reclassification rate (%): 12.195122
+Classification agreement (%): 87.804878
+
+         3 |
+ quantiles |
+        of |      3 quantiles of pisi_rl
+pisi_equal |         1          2          3 |     Total
+-----------+---------------------------------+----------
+         1 |        26          2          0 |        28 
+         2 |         2         23          2 |        27 
+         3 |         0          2         25 |        27 
+-----------+---------------------------------+----------
+     Total |        28         27         27 |        82 
+  8
+Countries reclassified (rl): 8
+Reclassification rate (%): 9.7560976
+Classification agreement (%): 90.243902
+
+. 
+. restore
+
+. 
+. * 4. Classification of PISI Groups
+. * Classify economies into terciles based on their mean PISI over 2005-2024
+. * Each economy contributes only once to the calculation of tercile cutoffs
+. tempfile pisi_groups
+
+. 
+. preserve
+
+. collapse (mean) mean_pisi = PISI, by(code)
+
+. xtile stability_group = mean_pisi, nq(3)
+
+. 
+. label define pisi_group_lbl 1 "Low PISI" 2 "Middle PISI" 3 "High PISI"
+
+. label values stability_group pisi_group_lbl
+
+. 
+. * Display the number of economies in each group
+. tabulate stability_group
+
+3 quantiles |
+         of |
+  mean_pisi |      Freq.     Percent        Cum.
+------------+-----------------------------------
+   Low PISI |         28       34.15       34.15
+Middle PISI |         27       32.93       67.07
+  High PISI |         27       32.93      100.00
+------------+-----------------------------------
+      Total |         82      100.00
+
+. 
+. save "`pisi_groups'"
+file /var/folders/k8/q78h8txx15n81qrp6rnc6lg40000gn/T//S_74345.000002 saved as .dta format
+
+. restore
+
+. 
+. merge m:1 code using "`pisi_groups'", assert(match) nogen
+
+    Result                      Number of obs
+    -----------------------------------------
+    Not matched                             0
+    Matched                             1,640  
+    -----------------------------------------
+
+. 
+. * 5. Subgroup Regression Analysis
+. reghdfe fdi trade inflation ln_population ln_gdppc ///
+>     if stability_group == 1, ///
+>     absorb(country_id year) vce(cluster country_id)
+(MWFE estimator converged in 2 iterations)
+
+HDFE Linear regression                            Number of obs   =        560
+Absorbing 2 HDFE groups                           F(   4,     27) =       3.06
+Statistics robust to heteroskedasticity           Prob > F        =     0.0337
+                                                  R-squared       =     0.5629
+                                                  Adj R-squared   =     0.5199
+                                                  Within R-sq.    =     0.1370
+Number of clusters (country_id) =         28      Root MSE        =     3.9857
+
+                             (Std. err. adjusted for 28 clusters in country_id)
+-------------------------------------------------------------------------------
+              |               Robust
+          fdi | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------+----------------------------------------------------------------
+        trade |   .1349961   .0407615     3.31   0.003     .0513603    .2186319
+    inflation |   .0115954    .026366     0.44   0.664    -.0425032     .065694
+ln_population |   6.511845   4.106221     1.59   0.124    -1.913424    14.93711
+     ln_gdppc |   1.363303   1.641371     0.83   0.413    -2.004512    4.731119
+        _cons |  -123.0601    76.3716    -1.61   0.119    -279.7617    33.64148
+-------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+  country_id |        28          28           0    *|
+        year |        20           1          19     |
+-----------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+. estimates store pisi_low
+
+. 
+. reghdfe fdi trade inflation ln_population ln_gdppc ///
+>     if stability_group == 2, ///
+>     absorb(country_id year) vce(cluster country_id)
+(MWFE estimator converged in 2 iterations)
+
+HDFE Linear regression                            Number of obs   =        540
+Absorbing 2 HDFE groups                           F(   4,     26) =       2.92
+Statistics robust to heteroskedasticity           Prob > F        =     0.0405
+                                                  R-squared       =     0.3925
+                                                  Adj R-squared   =     0.3317
+                                                  Within R-sq.    =     0.0781
+Number of clusters (country_id) =         27      Root MSE        =     2.6651
+
+                             (Std. err. adjusted for 27 clusters in country_id)
+-------------------------------------------------------------------------------
+              |               Robust
+          fdi | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------+----------------------------------------------------------------
+        trade |   .0636813   .0230218     2.77   0.010     .0163594    .1110033
+    inflation |   .0041934    .017417     0.24   0.812    -.0316078    .0399945
+ln_population |   .3960415   2.642628     0.15   0.882    -5.035957     5.82804
+     ln_gdppc |  -.5496814   1.604667    -0.34   0.735    -3.848122    2.748759
+        _cons |  -3.540895   48.17503    -0.07   0.942    -102.5661    95.48429
+-------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+  country_id |        27          27           0    *|
+        year |        20           1          19     |
+-----------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+. estimates store pisi_mid
+
+. 
+. reghdfe fdi trade inflation ln_population ln_gdppc ///
+>     if stability_group == 3, ///
+>     absorb(country_id year) vce(cluster country_id)
+(MWFE estimator converged in 2 iterations)
+
+HDFE Linear regression                            Number of obs   =        540
+Absorbing 2 HDFE groups                           F(   4,     26) =       1.57
+Statistics robust to heteroskedasticity           Prob > F        =     0.2106
+                                                  R-squared       =     0.4180
+                                                  Adj R-squared   =     0.3598
+                                                  Within R-sq.    =     0.0386
+Number of clusters (country_id) =         27      Root MSE        =     3.6037
+
+                             (Std. err. adjusted for 27 clusters in country_id)
+-------------------------------------------------------------------------------
+              |               Robust
+          fdi | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+--------------+----------------------------------------------------------------
+        trade |   .0419458   .0197933     2.12   0.044       .00126    .0826316
+    inflation |   .1070109   .1167214     0.92   0.368    -.1329134    .3469353
+ln_population |   8.504688   4.669578     1.82   0.080    -1.093767    18.10314
+     ln_gdppc |   .5458729   1.064813     0.51   0.613    -1.642882    2.734628
+        _cons |  -136.6139   74.48124    -1.83   0.078    -289.7123    16.48447
+-------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+  country_id |        27          27           0    *|
+        year |        20           1          19     |
+-----------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+. estimates store pisi_high
+
+. 
+. * 6. Comparison of Subgroup Regression Results
+. esttab pisi_low pisi_mid pisi_high ///
+>     using "results/RQ2_results/RQ2_subgroup_regressions.rtf", ///
+>     replace ///
+>     mtitles("Low PISI" "Middle PISI" "High PISI") ///
+>     b(4) se(4) star(* 0.10 ** 0.05 *** 0.01) ///
+>     stats(N r2_within, fmt(0 4) ///
+>     labels("Observations" "Within R-squared"))
+(output written to results/RQ2_results/RQ2_subgroup_regressions.rtf)
+
+.          
+. * 7. Continuous Interaction Model
+. reghdfe fdi c.trade##c.PISI ///
+>     inflation ln_population ln_gdppc, ///
+>     absorb(country_id year) ///
+>     vce(cluster country_id)
+(MWFE estimator converged in 2 iterations)
+
+HDFE Linear regression                            Number of obs   =      1,640
+Absorbing 2 HDFE groups                           F(   6,     81) =       4.24
+Statistics robust to heteroskedasticity           Prob > F        =     0.0009
+                                                  R-squared       =     0.4692
+                                                  Adj R-squared   =     0.4325
+                                                  Within R-sq.    =     0.0746
+Number of clusters (country_id) =         82      Root MSE        =     3.5129
+
+                              (Std. err. adjusted for 82 clusters in country_id)
+--------------------------------------------------------------------------------
+               |               Robust
+           fdi | Coefficient  std. err.      t    P>|t|     [95% conf. interval]
+---------------+----------------------------------------------------------------
+         trade |   .0793374   .0192556     4.12   0.000     .0410247      .11765
+          PISI |   2.276761   .9048297     2.52   0.014     .4764338    4.077088
+               |
+c.trade#c.PISI |  -.0259339   .0115011    -2.25   0.027    -.0488175   -.0030503
+               |
+     inflation |   .0162515   .0214868     0.76   0.452    -.0265004    .0590034
+ ln_population |   5.701983   2.112181     2.70   0.008     1.499404    9.904561
+      ln_gdppc |   .4736651   .7887848     0.60   0.550    -1.095769      2.0431
+         _cons |  -98.50188   36.00619    -2.74   0.008    -170.1429   -26.86085
+--------------------------------------------------------------------------------
+
+Absorbed degrees of freedom:
+-----------------------------------------------------+
+ Absorbed FE | Categories  - Redundant  = Num. Coefs |
+-------------+---------------------------------------|
+  country_id |        82          82           0    *|
+        year |        20           1          19     |
+-----------------------------------------------------+
+* = FE nested within cluster; treated as redundant for DoF computation
+
+. 
+. estimates store pisi_interaction
+
+. 
+. * Test the interaction term
+. test c.trade#c.PISI = 0
+
+ ( 1)  c.trade#c.PISI = 0
+
+       F(  1,    81) =    5.08
+            Prob > F =    0.0268
+
+. 
+. * Export interaction model results
+. esttab pisi_interaction ///
+>     using "results/RQ2_results/RQ2_interaction.rtf", ///
+>     replace b(4) se(4) ///
+>     star(* 0.10 ** 0.05 *** 0.01) ///
+>     stats(N r2_within, fmt(0 4) ///
+>     labels("Observations" "Within R-squared"))
+(output written to results/RQ2_results/RQ2_interaction.rtf)
+
+.         
+. * 8. Marginal Effects Analysis
+. summarize PISI if e(sample), detail
+
+                            PISI
+-------------------------------------------------------------
+      Percentiles      Smallest
+ 1%    -1.977503      -2.612876
+ 5%    -1.421824      -2.522639
+10%    -1.018336      -2.432351       Obs               1,640
+25%    -.5887561      -2.419168       Sum of wgt.       1,640
+
+50%    -.0307092                      Mean           4.45e-17
+                        Largest       Std. dev.      .8745549
+75%     .4614182        2.40915
+90%     1.178557       2.417169       Variance       .7648463
+95%     1.680595       2.425424       Skewness       .2623377
+99%     2.151948       2.479573       Kurtosis       3.209412
+
+. 
+. local p10 = r(p10)
+
+. local p25 = r(p25)
+
+. local p50 = r(p50)
+
+. local p75 = r(p75)
+
+. local p90 = r(p90)
+
+. 
+. margins, dydx(trade) ///
+>     at(PISI=(`p10' `p25' `p50' `p75' `p90'))
+
+Average marginal effects                                 Number of obs = 1,640
+Model VCE: Robust
+
+Expression: Linear prediction, predict()
+dy/dx wrt:  trade
+1._at: PISI = -1.018336
+2._at: PISI = -.5887561
+3._at: PISI = -.0307092
+4._at: PISI =  .4614182
+5._at: PISI =  1.178557
+
+------------------------------------------------------------------------------
+             |            Delta-method
+             |      dy/dx   std. err.      z    P>|z|     [95% conf. interval]
+-------------+----------------------------------------------------------------
+trade        |
+         _at |
+          1  |   .1057468   .0272374     3.88   0.000     .0523624    .1591311
+          2  |   .0946061    .023492     4.03   0.000     .0485625    .1406496
+          3  |   .0801338   .0194411     4.12   0.000     .0420298    .1182377
+          4  |    .067371   .0171157     3.94   0.000     .0338249    .1009171
+          5  |   .0487728   .0168457     2.90   0.004     .0157559    .0817898
+------------------------------------------------------------------------------
+
+. 
+. marginsplot, ///
+>     yline(0, lpattern(dash)) ///
+>     title("Marginal Effect of Trade Openness on FDI") ///
+>     xtitle("Political and Institutional Stability Index") ///
+>     ytitle("Marginal Effect of Trade Openness")
+
+Variables that uniquely identify margins: PISI
+
+. 
+. * Export the marginal effects plot
+. graph export "results/RQ2_results/RQ2_marginal_effects.png", ///
+>     replace width(2400)
+file /Users/baiyilin/Documents/GitHub/Group-12-PE-Coursework/results/RQ2_results/RQ2_marginal_effects.png saved as PNG format
+
+. 
+end of do-file
+
+. 
+. * 5. RQ3 Analysis
+. * To be added when the RQ3 script is finalised
+. 
+. * Close the master log
+. log close
+      name:  <unnamed>
+       log:  /Users/baiyilin/Documents/GitHub/Group-12-PE-Coursework/results/master_log.log
+  log type:  text
+ closed on:   4 Dec 2026, 15:28:21
+--------------------------------------------------------------------------------------------------------------------------------------------------
