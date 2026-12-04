@@ -1,12 +1,12 @@
 clear all
 set more off
-cd "~/Desktop/data1"
+* Run from the GitHub repository root
 dir
 
 * ==========================================
 * 1. 处理 Trade (% of GDP)
 * ==========================================
-import excel using "Trade (% of GDP).xls", sheet("Data") cellrange(A4) firstrow clear
+import excel using "data/raw/Trade (% of GDP).xls", sheet("Data") cellrange(A4) firstrow clear
 unab vlist : _all
 local v1 : word 1 of `vlist'
 local v2 : word 2 of `vlist'
@@ -35,7 +35,7 @@ save "temp_trade.dta", replace
 * ==========================================
 * 2. 处理 Foreign direct investment
 * ==========================================
-import excel using "Foreign direct investment, net inflows (% of GDP).xls", sheet("Data") cellrange(A4) firstrow clear
+import excel using "data/raw/Foreign direct investment, net inflows (% of GDP).xls", sheet("Data") cellrange(A4) firstrow clear
 unab vlist : _all
 local v1 : word 1 of `vlist'
 local v2 : word 2 of `vlist'
@@ -63,7 +63,7 @@ save "temp_fdi.dta", replace
 * ==========================================
 * 3. 处理 Inflation
 * ==========================================
-import excel using "Inflation, consumer prices (annual %).xls", sheet("Data") cellrange(A4) firstrow clear
+import excel using "data/raw/Inflation, consumer prices (annual %).xls", sheet("Data") cellrange(A4) firstrow clear
 unab vlist : _all
 local v1 : word 1 of `vlist'
 local v2 : word 2 of `vlist'
@@ -91,7 +91,7 @@ save "temp_inflation.dta", replace
 * ==========================================
 * 4. 处理 Population
 * ==========================================
-import excel using "Population, total.xls", sheet("Data") cellrange(A4) firstrow clear
+import excel using "data/raw/Population, total.xls", sheet("Data") cellrange(A4) firstrow clear
 unab vlist : _all
 local v1 : word 1 of `vlist'
 local v2 : word 2 of `vlist'
@@ -119,7 +119,7 @@ save "temp_pop.dta", replace
 * ==========================================
 * 5. 处理 GDP per capita
 * ==========================================
-import excel using "GDP per capita (current US$).xls", sheet("Data") cellrange(A4) firstrow clear
+import excel using "data/raw/GDP per capita (current US$).xls", sheet("Data") cellrange(A4) firstrow clear
 unab vlist : _all
 local v1 : word 1 of `vlist'
 local v2 : word 2 of `vlist'
@@ -156,7 +156,7 @@ merge 1:1 country code year using "temp_gdp_pc.dta", nogenerate
 * ==========================================
 * 7. 合并收入分类 (Income group)
 * ==========================================
-import excel using "income classfication.xlsx", firstrow clear
+import excel using "data/raw/income classfication.xlsx", firstrow clear
 
 capture rename Economy economy
 capture rename Code code
@@ -191,7 +191,7 @@ order country code year trade fdi inflation pop gdp_pc income_group
 capture xtset code year
 
 * 保存最终结果
-save "Final_Panel_Data_With_Income.dta", replace
+save "data/processed/Final_Panel_Data_With_Income.dta", replace
 display "全部处理完成！最终数据已排序并保存为 Final_Panel_Data_With_Income.dta"
 
 * ==========================================
@@ -224,4 +224,4 @@ encode code, gen(country_id)
 xtset country_id year
 xtdescribe
 
-save "11.30_balanced_panel_2005_2024.dta", replace
+save "data/processed/11.30_balanced_panel_2005_2024.dta", replace
