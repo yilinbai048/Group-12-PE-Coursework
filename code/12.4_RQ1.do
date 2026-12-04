@@ -7,7 +7,7 @@ use "data/processed/11.30_balanced_panel_2005_2024.dta", clear
 capture mkdir "results"
 capture mkdir "results/RQ1_results"
 
-* 1. Select low- and middle-income economies and construct a balanced panel
+* 1. Select Low income, Lower middle income, Upper middle income economies and construct a balanced panel
 local start 2005
 local end   2024
 
@@ -23,7 +23,7 @@ xtset country_id year
 xtdescribe
 save "data/processed/12.2_balanced_panel_2005_2024.dta", replace
 
-* 2. 生成变量
+* 2. Variable Construction
 generate double ln_gdppc = ln(gdp_pc)
 generate double ln_population = ln(pop)
 
@@ -33,13 +33,13 @@ label variable ln_gdppc "Log GDP per capita"
 label variable ln_population "Log population"
 label variable inflation "Inflation (%)"
 
-* 3. 描述统计与相关系数
+* 3. Descriptive Statistics and Correlation Analysis
 tabstat fdi trade gdp_pc pop inflation, ///
     statistics(n mean sd min p50 max) columns(statistics)
 
 pwcorr fdi trade ln_gdppc ln_population inflation, obs sig
 
-* 4. 散点图和线性拟合
+* 4. Scatter Plot and Linear Fit
 twoway ///
     (scatter fdi trade, msize(vsmall) mcolor(navy%30)) ///
     (lfit fdi trade, lcolor(maroon)), ///
@@ -51,7 +51,7 @@ twoway ///
 
 graph export "results/RQ1_results/RQ1_scatter.png", replace width(2400)
 
-* 5. 年度趋势图，各经济体等权
+* 5. Annual Trends with Equal Weighting across Economies
 preserve
 collapse (mean) trade fdi, by(year)
 
@@ -70,7 +70,7 @@ graph export "results/RQ1_results/RQ1_trends.png", replace width(2400)
 restore
 
 
-* 6. 双向固定效应回归，标准误按经济体聚类
+* 6. Two-Way Fixed Effects Regressions with Standard Errors Clustered at the Country Level
 reghdfe fdi trade, absorb(country_id year) vce(cluster country_id)
 estimates store m1
 
@@ -90,9 +90,8 @@ esttab m1 m2 m3 m4 using "results/RQ1_results/RQ1_baseline.rtf", ///
     replace b(4) se(4) ///
     star(* 0.10 ** 0.05 *** 0.01) stats(N r2 r2_within)
 	
-*==================================================
+
 *7.Robustness Check for Potential Endogeneity
-*==================================================
 
 * Model 1: Baseline
 reghdfe fdi trade ln_gdppc ln_population inflation, ///
