@@ -4,7 +4,7 @@ set more off
 dir
 
 * ==========================================
-* 1. 处理 Trade (% of GDP)
+* 1. Process Trade (% of GDP)
 * ==========================================
 import excel using "data/raw/Trade (% of GDP).xls", sheet("Data") cellrange(A4) firstrow clear
 unab vlist : _all
@@ -33,7 +33,7 @@ rename v trade
 save "temp_trade.dta", replace
 
 * ==========================================
-* 2. 处理 Foreign direct investment
+* 2. Process Foreign Direct Investment
 * ==========================================
 import excel using "data/raw/Foreign direct investment, net inflows (% of GDP).xls", sheet("Data") cellrange(A4) firstrow clear
 unab vlist : _all
@@ -61,7 +61,7 @@ rename v fdi
 save "temp_fdi.dta", replace
 
 * ==========================================
-* 3. 处理 Inflation
+* 3. Process Inflation
 * ==========================================
 import excel using "data/raw/Inflation, consumer prices (annual %).xls", sheet("Data") cellrange(A4) firstrow clear
 unab vlist : _all
@@ -89,7 +89,7 @@ rename v inflation
 save "temp_inflation.dta", replace
 
 * ==========================================
-* 4. 处理 Population
+* 4. Process Population Data
 * ==========================================
 import excel using "data/raw/Population, total.xls", sheet("Data") cellrange(A4) firstrow clear
 unab vlist : _all
@@ -117,7 +117,7 @@ rename v pop
 save "temp_pop.dta", replace
 
 * ==========================================
-* 5. 处理 GDP per capita
+* 5. Process GDP per Capita
 * ==========================================
 import excel using "data/raw/GDP per capita (current US$).xls", sheet("Data") cellrange(A4) firstrow clear
 unab vlist : _all
@@ -145,7 +145,7 @@ rename v gdp_pc
 save "temp_gdp_pc.dta", replace
 
 * ==========================================
-* 6. 合并五个宏观变量面板数据
+* 6. Merge Datasets
 * ==========================================
 use "temp_trade.dta", clear
 merge 1:1 country code year using "temp_fdi.dta", nogenerate
@@ -154,7 +154,7 @@ merge 1:1 country code year using "temp_pop.dta", nogenerate
 merge 1:1 country code year using "temp_gdp_pc.dta", nogenerate
 
 * ==========================================
-* 7. 合并收入分类 (Income group)
+* 7. Merge Income Classification Data
 * ==========================================
 import excel using "data/raw/income classfication.xlsx", firstrow clear
 
@@ -179,23 +179,23 @@ merge 1:1 country code year using "temp_gdp_pc.dta", nogenerate
 merge m:1 code using "temp_income.dta", keep(master match) nogenerate
 
 * ==========================================
-* 8. 【核心修改】排序、声明面板、调整顺序并保存
+* 8. Sort, Declare Panel Structure, Reorder Variables and Save
 * ==========================================
-* 按国家名称、国家代码、年份进行升序排序
+* Sort by country name, country code and year
 sort country code year
 
-* 调整列的顺序（把分类变量放最后）
+* Reorder variables, placing income classification last
 order country code year trade fdi inflation pop gdp_pc income_group
 
-* 声明面板数据格式（方便后续做固定效应模型或滞后项）
+* Declare panel structure for fixed effects models and lagged variables
 capture xtset code year
 
-* 保存最终结果
+* Save the merged dataset
 save "data/processed/Final_Panel_Data_With_Income.dta", replace
 display "全部处理完成！最终数据已排序并保存为 Final_Panel_Data_With_Income.dta"
 
 * ==========================================
-* 9. 清理临时文件
+* 9. Remove Temporary Files
 * ==========================================
 capture erase temp_trade.dta
 capture erase temp_fdi.dta
@@ -205,21 +205,21 @@ capture erase temp_gdp_pc.dta
 capture erase temp_income.dta
 
 * ==========================================
-* 10. 设定研究期间
+* 10. Define the Study Period
 * ==========================================
 local start = 2005
 local end   = 2024
 keep if inrange(year, `start', `end')
 
-* 按实际回归变量检查缺失
+* Exclude observations with missing values in regression variables
 drop if missing(trade, fdi, inflation, pop, gdp_pc)
 drop if missing(strtrim(income_group))
 
-* 只保留研究期间每一年都有完整数据的经济体
+* Retain only economies with complete annual data throughout the study period
 isid code year
 bysort code (year): keep if _N == (`end' - `start' + 1)
 
-* 声明面板，查看样本规模
+* Declare the panel structure and examine the sample size
 encode code, gen(country_id)
 xtset country_id year
 xtdescribe
