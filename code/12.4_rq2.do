@@ -41,74 +41,8 @@ pwcorr pisi_equal pisi_pv pisi_ge pisi_rl, sig
 * Spearman rank correlation
 spearman pisi_equal pisi_pv pisi_ge pisi_rl
 
-* 3.3 Classification stability
 
-foreach s in equal pv ge rl {
-    xtile group_`s' = pisi_`s', nq(3)
-    tab group_`s'
-}
-
-* Compare alternative groups with equal-weighted groups
-foreach s in pv ge rl {
-    tab group_equal group_`s'
-
-    count if group_equal != group_`s'
-
-    display "Countries reclassified (`s'): " r(N)
-
-    display "Reclassification rate (%): " 100*r(N)/_N
-
-    display "Classification agreement (%): " 100*(1-r(N)/_N)
-}
-
-restore
-
-* 4. Classification of PISI Groups
-* Classify economies into terciles based on their mean PISI over 2005-2024
-* Each economy contributes only once to the calculation of tercile cutoffs
-tempfile pisi_groups
-
-preserve
-collapse (mean) mean_pisi = PISI, by(code)
-xtile stability_group = mean_pisi, nq(3)
-
-label define pisi_group_lbl 1 "Low PISI" 2 "Middle PISI" 3 "High PISI"
-label values stability_group pisi_group_lbl
-
-* Display the number of economies in each group
-tabulate stability_group
-
-save "`pisi_groups'"
-restore
-
-merge m:1 code using "`pisi_groups'", assert(match) nogen
-
-* 5. Subgroup Regression Analysis
-reghdfe fdi trade inflation ln_population ln_gdppc ///
-    if stability_group == 1, ///
-    absorb(country_id year) vce(cluster country_id)
-estimates store pisi_low
-
-reghdfe fdi trade inflation ln_population ln_gdppc ///
-    if stability_group == 2, ///
-    absorb(country_id year) vce(cluster country_id)
-estimates store pisi_mid
-
-reghdfe fdi trade inflation ln_population ln_gdppc ///
-    if stability_group == 3, ///
-    absorb(country_id year) vce(cluster country_id)
-estimates store pisi_high
-
-* 6. Comparison of Subgroup Regression Results
-esttab pisi_low pisi_mid pisi_high ///
-    using "results/RQ2_results/RQ2_subgroup_regressions.rtf", ///
-    replace ///
-    mtitles("Low PISI" "Middle PISI" "High PISI") ///
-    b(4) se(4) star(* 0.10 ** 0.05 *** 0.01) ///
-    stats(N r2_within, fmt(0 4) ///
-    labels("Observations" "Within R-squared"))
-	 
-* 7. Continuous Interaction Model
+* 4. Continuous Interaction Model
 reghdfe fdi c.trade##c.PISI ///
     inflation ln_population ln_gdppc, ///
     absorb(country_id year) ///
@@ -127,7 +61,7 @@ esttab pisi_interaction ///
     stats(N r2_within, fmt(0 4) ///
     labels("Observations" "Within R-squared"))
 	
-* 8. Marginal Effects Analysis
+* 5. Marginal Effects Analysis
 summarize PISI if e(sample), detail
 
 local p10 = r(p10)
@@ -148,3 +82,40 @@ marginsplot, ///
 * Export the marginal effects plot
 graph export "results/RQ2_results/RQ2_marginal_effects.png", ///
     replace width(2400)
+
+	
+***6.Individual_WGI_Indicators
+***Model 1：Political Stability	
+reghdfe fdi c.trade##c.est_pv ///
+    inflation ln_population ln_gdppc, ///
+    absorb(country_id year) ///
+    vce(cluster country_id)
+estimates store m_pv
+
+****Model 2：Government Effectiveness
+reghdfe fdi c.trade##c.est_ge ///
+    inflation ln_population ln_gdppc, ///
+    absorb(country_id year) ///
+    vce(cluster country_id)
+estimates store m_ge
+
+****Model 3：Rule of Law
+reghdfe fdi c.trade##c.est_rl ///
+    inflation ln_population ln_gdppc, ///
+    absorb(country_id year) ///
+    vce(cluster country_id)
+estimates store m_rl
+
+esttab m_pv m_ge m_rl using "Individual_WGI_Indicators.rtf", ///
+    replace ///
+    mtitles("PV" "GE" "RL") ///
+    b(4) se(4) ///
+    star(* 0.10 ** 0.05 *** 0.01) ///
+    stats(N N_clust r2 r2_within, ///
+          fmt(0 0 4 4) ///
+          labels("Observations" "Countries" ///
+                 "R-squared" "Within R-squared")) ///
+    addnotes("Country fixed effects: Yes" ///
+             "Year fixed effects: Yes" ///
+             "Standard errors clustered at country level")
+
