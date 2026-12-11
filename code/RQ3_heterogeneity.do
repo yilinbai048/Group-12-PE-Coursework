@@ -32,7 +32,7 @@ tabstat fdi trade gdp_pc pop inflation, ///
     by(region_id) ///
     statistics(N mean sd min max) ///
     columns(statistics) ///
-    format(%9.2f) ///
+    format(%9.3f) ///
     varwidth(24) ///
     longstub
 
