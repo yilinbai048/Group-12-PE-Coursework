@@ -28,7 +28,7 @@ global controls    "ln_gdppc ln_population inflation"
 ** Descriptive statistics and Data Exploration **
 
 * Descriptive statistics by region
-tabstat fdi trade $controls, ///
+tabstat fdi trade gdp_pc pop inflation, ///
     by(region_id) ///
     statistics(N mean sd min max) ///
     columns(statistics) ///
