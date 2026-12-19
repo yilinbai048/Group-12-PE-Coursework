@@ -206,5 +206,4 @@ esttab baseline lag1 lag2 tariff_model using "results/RQ1_results/RQ1_robustness
     star(* 0.10 ** 0.05 *** 0.01) ///
     stats(N r2 r2_a, fmt(0 4 4)) ///
     mtitles("Baseline" "Lag 1" "Lag 2" "Tariff") ///
-    title("Robustness and Sensitivity Analysis"
-)
+    title("Robustness and Sensitivity Analysis")
