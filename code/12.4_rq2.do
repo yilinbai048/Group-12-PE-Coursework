@@ -41,6 +41,7 @@ pwcorr pisi_equal pisi_pv pisi_ge pisi_rl, sig
 * Spearman rank correlation
 spearman pisi_equal pisi_pv pisi_ge pisi_rl
 
+restore
 
 * 4. Continuous Interaction Model
 reghdfe fdi c.trade##c.PISI ///
